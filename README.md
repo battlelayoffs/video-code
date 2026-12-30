@@ -12,6 +12,7 @@ Low level design means deciding which classes a program needs, what each one doe
 |---|---|---|---|
 | 1 | [Parking lot](low-level-design/01-parking-lot/) | Finding classes, encapsulation, the Strategy pattern | [Free first 15 minutes](low-level-design/01-parking-lot/exercise_solution.py) |
 | 2 | [File search](low-level-design/02-file-search/) | Abstraction, polymorphism, open/closed, the Composite and Builder patterns | [Flag suspicious files](low-level-design/02-file-search/exercise_solution.py) |
+| 3 | [Parcel locker (Amazon Locker)](low-level-design/03-amazon-locker/) | Objects that change state, single responsibility, named errors, dependency injection | [Block the keypad after three wrong codes](low-level-design/03-amazon-locker/exercise_solution.py) |
 
 More problems are added as their videos come out.
 
