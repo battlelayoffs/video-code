@@ -1,0 +1,92 @@
+"""One player. Whatever it plays answers one question: where do we land?"""
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from enum import Enum
+
+from errors import NothingToPlayError, PlayerError
+
+
+class CannotSkipError(PlayerError):
+    """It is live, so there is nothing to skip to."""
+
+
+class Playable(ABC):
+    title: str
+
+    @abstractmethod
+    def land_at(self, position: int, seconds: int) -> int:
+        """Give the new position, or raise CannotSkipError."""
+
+
+@dataclass(frozen=True)
+class Song(Playable):
+    title: str
+    seconds: int
+
+    def land_at(self, position: int, seconds: int) -> int:
+        return min(position + seconds, self.seconds)
+
+
+@dataclass(frozen=True)
+class LiveRadio(Playable):
+    title: str
+
+    def land_at(self, position: int, seconds: int) -> int:
+        raise CannotSkipError(f"{self.title} is live")
+
+
+class State(Enum):
+    STOPPED = "stopped"
+    PLAYING = "playing"
+    PAUSED = "paused"
+
+
+class Player:
+    def __init__(self) -> None:
+        self._queue: list[Playable] = []
+        self._index = 0
+        self._position = 0
+        self._volume = 50
+        self._state = State.STOPPED
+
+    @property
+    def volume(self) -> int:
+        return self._volume
+
+    @property
+    def state(self) -> State:
+        return self._state
+
+    @property
+    def now(self) -> Playable | None:
+        if len(self._queue) == 0:
+            return None
+        return self._queue[self._index]
+
+    def add(self, item: Playable) -> None:
+        self._queue.append(item)
+
+    def set_volume(self, level: int) -> None:
+        if level < 0 or level > 100:
+            raise ValueError("Volume goes from 0 to 100")
+        self._volume = level
+
+    def press_play(self) -> None:
+        self._current()  # stops here if the queue is empty
+        if self._state == State.PLAYING:
+            self._state = State.PAUSED
+        else:
+            self._state = State.PLAYING
+
+    def skip_forward(self, seconds: int) -> int:
+        if seconds <= 0:
+            raise ValueError("Skip more than zero seconds")
+        item = self._current()
+        self._position = item.land_at(self._position, seconds)
+        return self._position
+
+    def _current(self) -> Playable:
+        if self.now is None:
+            raise NothingToPlayError("Add something to play first")
+        return self.now
